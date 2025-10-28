@@ -66,7 +66,7 @@ Rectangle {
         QGCToolBarButton {
             id:                     currentButton
             Layout.preferredHeight: viewButtonRow.height
-            icon.source:            "/res/QGCLogoFull.svg"
+            icon.source:            "/res/resources/robotixjapanlogo.png"
             logo:                   true
             onClicked:              mainWindow.showToolSelectDialog()
         }

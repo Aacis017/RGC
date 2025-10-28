@@ -57,6 +57,8 @@ Item {
                 sourceComponent:    batteryVisual
 
                 property var battery: object
+                property int batteryIndex: index    
+
             }
         }
     }
@@ -111,30 +113,82 @@ Item {
                 }
             }    
 
-            function getBatterySvgSource() {
-                switch (battery.chargeState.rawValue) {
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
-                        if (!isNaN(battery.percentRemaining.rawValue)) {
-                            if (battery.percentRemaining.rawValue > threshold1) {
-                                return "/qmlimages/BatteryGreen.svg"
-                            } else if (battery.percentRemaining.rawValue > threshold2) {
-                                return "/qmlimages/BatteryYellowGreen.svg"
-                            } else {
-                                return "/qmlimages/BatteryYellow.svg"    
-                            } 
+
+
+        function getBatterySvgSource() {
+
+
+            // Battery 2 uses Gallon logic
+            if (batteryIndex === 1) {
+            switch (battery.chargeState.rawValue) {
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
+                    if (!isNaN(battery.percentRemaining.rawValue)) {
+                        if (battery.percentRemaining.rawValue > 75) {
+                            return "/qmlimages/gallon_green.svg"
+                        } else if (battery.percentRemaining.rawValue > 40) {
+                            return "/qmlimages/gallon_orange.svg"
+                        } else if (battery.percentRemaining.rawValue > 10) {
+                            return "/qmlimages/gallon_red.svg"
+                        } else {
+                            return "/qmlimages/gallon_empty.svg"
                         }
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_LOW:
-                        return "/qmlimages/BatteryOrange.svg" // Low with orange svg
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL:
-                        return "/qmlimages/BatteryCritical.svg" // Critical with red svg
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
-                        return "/qmlimages/BatteryEMERGENCY.svg" // Exclamation mark
-                    default:
-                        return "/qmlimages/Battery.svg" // Fallback if percentage is unavailable
-                }
+                    } else {
+                        return "/qmlimages/gallon_empty.svg"
+                    }
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_LOW:
+                    return "/qmlimages/gallon_red.svg"
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL:
+                    return "/qmlimages/gallon_empty.svg"
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY:
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED:
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
+                    return "/qmlimages/gallon_empty.svg"
+
+                default:
+                    return "/qmlimages/gallon_empty.svg"
             }
+        }
+
+
+
+            switch (battery.chargeState.rawValue) {
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
+                    if (!isNaN(battery.percentRemaining.rawValue)) {
+                        if (battery.percentRemaining.rawValue > threshold1) {
+                            return "/qmlimages/BatteryGreen.svg"
+                        } else if (battery.percentRemaining.rawValue > threshold2) {
+                            return "/qmlimages/BatteryYellowGreen.svg"
+                        } else {
+                            return "/qmlimages/BatteryYellow.svg"
+                        }
+                    } else {
+                        return "/qmlimages/Battery.svg"
+                    }
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_LOW:
+                    return "/qmlimages/BatteryOrange.svg"
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL:
+                    return "/qmlimages/BatteryCritical.svg"
+
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY:
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED:
+                case MAVLink.MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
+                    return "/qmlimages/BatteryEMERGENCY.svg"
+
+                default:
+                    return "/qmlimages/Battery.svg"
+            }
+
+
+
+
+        }
+
+
 
             function getBatteryPercentageText() {
                 if (!isNaN(battery.percentRemaining.rawValue)) {
